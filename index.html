@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz 2</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #fff;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        #quiz-container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+
+        .question-block {
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #fafafa;
+        }
+
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .options div {
+            margin-bottom: 8px;
+        }
+
+        label {
+            margin-left: 8px;
+            cursor: pointer;
+        }
+
+        #submit-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #fff;
+            background-color: #3498db;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        #submit-btn:hover {
+            background-color: #2980b9;
+        }
+
+        #results {
+            margin-top: 20px;
+            padding: 20px;
+            font-size: 1.5em;
+            font-weight: bold;
+            text-align: center;
+            border-radius: 5px;
+            display: none;
+            /* Hidden by default */
+        }
+
+        .correct {
+            background-color: #e8f5e9;
+            border-color: #4caf50;
+        }
+
+        .incorrect {
+            background-color: #ffebee;
+            border-color: #f44336;
+        }
+
+        .correct-answer {
+            color: #2e7d32;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="quiz-container">
+        <h1>Quiz 2 (Weeks 4-7)</h1>
+        <form id="quiz-form">
+        </form>
+        <button id="submit-btn">Submit Quiz</button>
+        <div id="results"></div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "A researcher is building a model to predict house prices based on tabular data with features like 'number of bedrooms', 'square footage', and 'location'. They are using a neural network with multiple layers where each neuron in a layer is connected to every neuron in the subsequent layer. What is this type of neural network architecture called?",
+                options: [
+                    "Convolutional Neural Network (CNN)",
+                    "Recurrent Neural Network (RNN)",
+                    "Fully Connected Network (FCN) or Multi-layer Perceptron (MLP)",
+                    "Transformer"
+                ],
+                answer: "Fully Connected Network (FCN) or Multi-layer Perceptron (MLP)"
+            },
+            {
+                question: "In a Fully Connected Network (FCN), what is the primary role of a non-linear activation function?",
+                options: [
+                    "To increase the number of parameters in the network.",
+                    "To prevent the network from collapsing into a simple linear model.",
+                    "To speed up the training process by using GPUs.",
+                    "To reduce the dimensionality of the input data."
+                ],
+                answer: "To prevent the network from collapsing into a simple linear model."
+            },
+            {
+                question: "Which of the following scenarios best describes the use of a Convolutional Neural Network (CNN)?",
+                options: [
+                    "A model that translates a book from English to French.",
+                    "A model that identifies objects in a photograph.",
+                    "A model that predicts the next word in a sentence.",
+                    "A model that clusters customers based on their purchasing history."
+                ],
+                answer: "A model that identifies objects in a photograph."
+            },
+            {
+                question: "In the context of Natural Language Processing (NLP), what is the main drawback of using a simple Bag of Words (BoW) representation?",
+                options: [
+                    "It is too computationally expensive for modern computers.",
+                    "It does not preserve the order of the words in a sentence.",
+                    "It can only be used for very small vocabularies.",
+                    "It can only represent one document at a time."
+                ],
+                answer: "It does not preserve the order of the words in a sentence."
+            },
+            {
+                question: "A researcher trains a Word2Vec model on a large corpus of news articles. They find that the model exhibits the following relationship: (representation of 'doctor') - (representation of 'man') + (representation of 'woman') ≈ (representation of 'nurse'). What does this indicate?",
+                options: [
+                    "The model has learned a perfect representation of the world.",
+                    "The model has a bug and is producing random results.",
+                    "The model has learned a gender bias present in the training data.",
+                    "The model is only capable of understanding simple analogies."
+                ],
+                answer: "The model has learned a gender bias present in the training data."
+            },
+            {
+                question: "What is the key innovation of the Transformer architecture that allows it to handle long-range dependencies in text so effectively?",
+                options: [
+                    "The use of convolutional layers to process text as if it were an image.",
+                    "The attention mechanism, which allows the model to weigh the importance of different words in a sequence.",
+                    "A much larger number of layers than any previous neural network.",
+                    "The use of Reinforcement Learning with Human Feedback (RLHF) during pretraining."
+                ],
+                answer: "The attention mechanism, which allows the model to weigh the importance of different words in a sequence."
+            },
+            {
+                question: "The 'double descent' phenomenon challenges the traditional understanding of overfitting. Which of the following statements accurately describes double descent?",
+                options: [
+                    "As model complexity increases, the test error will always decrease.",
+                    "Test error decreases, then increases, and then decreases again as model complexity grows.",
+                    "It only applies to small models, not Large Language Models (LLMs).",
+                    "Training a model for a very long time will always lead to double descent."
+                ],
+                answer: "Test error decreases, then increases, and then decreases again as model complexity grows."
+            },
+            {
+                question: "A step activation function outputs a 0 if the preactivation is less than or equal to 0, and a 1 if the preactivation is greater than 0. Calculate the final output of the FCN with inputs [3, 1, -2]. The weights for the first hidden neuron are [-1, 4, -1] and for the second are [0, 1, 1]. The weights for the output neuron are [3.2, -2.893]. The output neuron is linear.",
+                options: [
+                    "3.2",
+                    "0.307",
+                    "-2.893",
+                    "6.093"
+                ],
+                answer: "0.307"
+            },
+            {
+                question: "What is the primary goal of Reinforcement Learning with Human Feedback (RLHF) in the training of Large Language Models like ChatGPT?",
+                options: [
+                    "To pretrain the model on a large dataset of text from the internet.",
+                    "To align the model's outputs with human values and preferences.",
+                    "To teach the model the rules of grammar and syntax.",
+                    "To increase the number of parameters in the model."
+                ],
+                answer: "To align the model's outputs with human values and preferences."
+            },
+            {
+                question: "Which of the following is an example of 'prompt engineering'?",
+                options: [
+                    "Training a new Large Language Model from scratch.",
+                    "Writing a detailed prompt that guides an LLM to produce a high-quality, specific output.",
+                    "Using a simple, one-word prompt to see what an LLM will generate.",
+                    "Fine-tuning an LLM on a custom dataset."
+                ],
+                answer: "Writing a detailed prompt that guides an LLM to produce a high-quality, specific output."
+            },
+            {
+                question: "In a Convolutional Neural Network (CNN), what is the main purpose of a pooling layer (e.g., Max Pooling)?",
+                options: [
+                    "To increase the number of features learned by the network.",
+                    "To add non-linearity to the model.",
+                    "To reduce the spatial dimensions (width and height) of the feature maps.",
+                    "To learn the weights of the filters through backpropagation."
+                ],
+                answer: "To reduce the spatial dimensions (width and height) of the feature maps."
+            },
+            {
+                question: "The 'GPT' in ChatGPT stands for Generative Pretrained Transformer. What does the 'Pretrained' part refer to?",
+                options: [
+                    "The model is trained on human feedback before being released.",
+                    "The model is first trained on a massive, unlabelled text corpus to learn general language patterns.",
+                    "The model's parameters are set manually by engineers before training begins.",
+                    "The model is trained on a small, specific task before being scaled up."
+                ],
+                answer: "The model is first trained on a massive, unlabelled text corpus to learn general language patterns."
+            },
+            {
+                question: "True or False: Because Word2Vec uses a bag-of-words approach, the embeddings for 'The cat chased the mouse' and 'The mouse chased the cat' are identical.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                answer: "True"
+            },
+            {
+                question: "Which of the following is NOT a method for injecting reasoning capabilities into Large Language Models?",
+                options: [
+                    "Fine-tuning the LLM on a custom reasoning dataset (e.g., math problems).",
+                    "Pretraining the LLM for a longer duration specifically to exhibit double descent.",
+                    "Enabling the LLM to use external tools, like a calculator, when it detects a relevant problem.",
+                    "Using Reinforcement Learning with Human Feedback (RLHF) to reward logical problem-solving steps."
+                ],
+                answer: "Pretraining the LLM for a longer duration specifically to exhibit double descent."
+            },
+            {
+                question: "A corpus consists of 3 documents. The vocabulary is ['AI', 'ethics', 'future']. Document 1 contains 'AI' 10 times and 'ethics' 5 times. Document 2 contains 'ethics' 8 times and 'future' 12 times. Document 3 contains 'AI' 20 times and 'future' 15 times. What is the Term Frequency-Bag of Words (TF-BoW) representation for this corpus?",
+                options: [
+                    "[10, 5, 0], [0, 8, 12], [20, 0, 15]",
+                    "[10, 8, 20], [5, 0, 15]",
+                    "[15, 20, 35]",
+                    "This cannot be determined without knowing the total number of words in each document."
+                ],
+                answer: "[10, 5, 0], [0, 8, 12], [20, 0, 15]"
+            },
+            {
+                question: "The 'depth' of a neural network refers to _______, while the 'width' refers to _______.",
+                options: [
+                    "The number of neurons in the largest layer; the number of layers.",
+                    "The total number of parameters; the number of input features.",
+                    "The number of layers; the number of neurons in a layer.",
+                    "The training time; the size of the dataset."
+                ],
+                answer: "The number of layers; the number of neurons in a layer."
+            },
+            {
+                question: "In a CNN, the values within the convolutional filters (kernels) are:",
+                options: [
+                    "Fixed mathematical constants that never change.",
+                    "Learned during the training process to detect specific features like edges or textures.",
+                    "Randomly assigned and remain random throughout the model's use.",
+                    "Determined by the size of the input image."
+                ],
+                answer: "Learned during the training process to detect specific features like edges or textures."
+            },
+            {
+                question: "Which process in the standard NLP pipeline involves breaking down a text into smaller units like words or subwords?",
+                options: [
+                    "Encoding",
+                    "Data Collection",
+                    "Tokenization",
+                    "Preprocessing"
+                ],
+                answer: "Tokenization"
+            },
+            {
+                question: "A significant ethical concern with using Reinforcement Learning with Human Feedback (RLHF) is that:",
+                options: [
+                    "It makes the models too powerful and difficult to control.",
+                    "It requires massive amounts of computational power, harming the environment.",
+                    "It can expose human labelers to harmful or toxic content and may rely on underpaid labor.",
+                    "It is less effective at aligning models than unsupervised pretraining."
+                ],
+                answer: "It can expose human labelers to harmful or toxic content and may rely on underpaid labor."
+            },
+            {
+                question: "What is the primary advantage of pretraining a neural network on a large, general dataset before fine-tuning it on a smaller, specific task?",
+                options: [
+                    "It guarantees the model will not have any biases.",
+                    "It significantly reduces the number of parameters in the final model.",
+                    "It allows the model to learn general features that can be transferred, improving performance and reducing the need for vast amounts of task-specific labeled data.",
+                    "It eliminates the need for activation functions in the network."
+                ],
+                answer: "It allows the model to learn general features that can be transferred, improving performance and reducing the need for vast amounts of task-specific labeled data."
+            }
+        ];
+
+        const quizForm = document.getElementById('quiz-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const resultsContainer = document.getElementById('results');
+
+        function buildQuiz() {
+            const output = [];
+            quizData.forEach((currentQuestion, questionNumber) => {
+                const options = [];
+                currentQuestion.options.forEach(option => {
+                    options.push(
+                        `<div>
+                            <input type="radio" name="question${questionNumber}" value="${option}">
+                            <label>${option}</label>
+                        </div>`
+                    );
+                });
+
+                output.push(
+                    `<div class="question-block" id="block${questionNumber}">
+                        <div class="question-text">${questionNumber + 1}. ${currentQuestion.question}</div>
+                        <div class="options">${options.join('')}</div>
+                        <div class="correct-answer" id="correct-answer-${questionNumber}" style="display:none;"></div>
+                    </div>`
+                );
+            });
+            quizForm.innerHTML = output.join('');
+        }
+
+        function showResults() {
+            const answerContainers = quizForm.querySelectorAll('.options');
+            const questionBlocks = quizForm.querySelectorAll('.question-block');
+            let numCorrect = 0;
+
+            quizData.forEach((currentQuestion, questionNumber) => {
+                const answerContainer = answerContainers[questionNumber];
+                const selector = `input[name=question${questionNumber}]:checked`;
+                const userAnswer = (answerContainer.querySelector(selector) || {}).value;
+
+                const questionBlock = questionBlocks[questionNumber];
+                const correctAnswerDisplay = document.getElementById(`correct-answer-${questionNumber}`);
+
+                questionBlock.classList.remove('correct', 'incorrect'); // Reset classes
+                correctAnswerDisplay.style.display = 'none';
+
+                if (userAnswer === currentQuestion.answer) {
+                    numCorrect++;
+                    questionBlock.classList.add('correct');
+                } else {
+                    questionBlock.classList.add('incorrect');
+                    correctAnswerDisplay.innerHTML = `Correct Answer: ${currentQuestion.answer}`;
+                    correctAnswerDisplay.style.display = 'block';
+                }
+            });
+
+            resultsContainer.innerHTML = `You scored ${numCorrect} out of ${quizData.length}`;
+            resultsContainer.style.display = 'block';
+            if (numCorrect > (quizData.length * 0.8)) {
+                resultsContainer.style.backgroundColor = '#d4edda';
+                resultsContainer.style.color = '#155724';
+            } else if (numCorrect > (quizData.length * 0.5)) {
+                resultsContainer.style.backgroundColor = '#fff3cd';
+                resultsContainer.style.color = '#856404';
+            } else {
+                resultsContainer.style.backgroundColor = '#f8d7da';
+                resultsContainer.style.color = '#721c24';
+            }
+
+            submitBtn.style.display = 'none';
+        }
+
+        buildQuiz();
+        submitBtn.addEventListener('click', showResults);
+
+    </script>
+
+</body>
+
+</html>
